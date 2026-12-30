@@ -1,60 +1,1050 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wings Education</title>
+  <title>Wings Education — Interactive Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: '#2563EB',
+            branddark: '#1D4ED8',
+            tealaccent: '#0F766E',
+            ink: '#0F172A',
+            inklight: '#475569',
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    body { font-family: system-ui, Arial, sans-serif; max-width: 960px; margin: 32px auto; padding: 0 16px; color: #111827; }
-    .hero { background: #f3f4f6; padding: 24px; border-radius: 14px; margin-bottom: 24px; }
-    .btn { display: inline-block; background: #111827; color: #fff; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; margin-right: 8px; }
-    .events-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-    .card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; }
-    .card img { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
   </style>
 </head>
-<body>
-  <section class="hero">
-    <h1>Wings Education</h1>
-    <p>Nursery to Class 12 & JEE/NEET guidance with free demo counseling.</p>
-    <a class="btn" href="#events">Upcoming Events</a>
-    <a class="btn" href="#pay">Pay via Paytm (Coming Soon)</a>
-  </section>
+<body class="min-h-screen flex flex-col">
 
-  <section id="events">
-    <h2>Upcoming Events</h2>
-    <div id="events-list" class="events-grid">Loading events...</div>
-  </section>
+  <!-- ===================== HEADER / 5 NAVIGATION TABS ===================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand Logo -->
+        <button type="button" data-nav="home" class="nav-trigger flex items-center gap-2.5 text-left group">
+          <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center font-extrabold text-lg shadow-sm group-hover:bg-branddark transition-colors">
+            W
+          </div>
+          <div>
+            <span class="block font-extrabold text-ink text-lg leading-tight">Wings Education</span>
+            <span class="block text-[11px] font-medium text-inklight leading-tight">Online &amp; Offline Academy</span>
+          </div>
+        </button>
 
-  <section id="pay" style="margin-top: 32px;">
-    <h2>Fee & Event Payment</h2>
-    <p>Paytm QR / Payment Link yahan add hoga; payment ke baad WhatsApp par notes aur group invite bheja jayega.</p>
-  </section>
+        <!-- Desktop 5 Tabs -->
+        <nav class="hidden md:flex items-center gap-1" aria-label="Primary Navigation">
+          <button type="button" data-nav="home" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-colors bg-blue-50 text-brand">Home</button>
+          <button type="button" data-nav="courses" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-inklight hover:text-ink hover:bg-slate-100">Courses</button>
+          <button type="button" data-nav="free-notes" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-inklight hover:text-ink hover:bg-slate-100">Free Notes</button>
+          <button type="button" data-nav="events" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-inklight hover:text-ink hover:bg-slate-100">Upcoming Events</button>
+          <button type="button" data-nav="about" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-colors text-inklight hover:text-ink hover:bg-slate-100">About Us</button>
+        </nav>
 
+        <!-- Mobile Menu Button -->
+        <button type="button" id="mobileMenuBtn" aria-label="Toggle Menu" class="md:hidden p-2 rounded-xl text-inklight hover:bg-slate-100">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+
+      <!-- Mobile Nav Drawer -->
+      <div id="mobileNav" class="hidden md:hidden pb-4 pt-1 border-t border-slate-100">
+        <div class="grid grid-cols-1 gap-1 mt-2">
+          <button type="button" data-nav="home" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold bg-blue-50 text-brand">Home</button>
+          <button type="button" data-nav="courses" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-inklight hover:bg-slate-100">Courses</button>
+          <button type="button" data-nav="free-notes" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-inklight hover:bg-slate-100">Free Notes</button>
+          <button type="button" data-nav="events" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-inklight hover:bg-slate-100">Upcoming Events</button>
+          <button type="button" data-nav="about" class="mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-inklight hover:bg-slate-100">About Us</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- ---------- TAB 1: HOME ---------- -->
+    <section id="tab-home" class="tab-panel active">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="relative px-6 py-14 sm:px-12 sm:py-20 text-center bg-gradient-to-br from-blue-50 via-white to-teal-50">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-blue-100 text-brand text-xs font-semibold shadow-xs mb-6">
+            <span class="w-2 h-2 rounded-full bg-tealaccent animate-pulse"></span>
+            PSEB • CBSE • ICSE — Nursery to Class 12
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-ink tracking-tight max-w-3xl mx-auto leading-tight">
+            Hello, Welcome to <span class="text-brand">Wings Education</span>
+          </h1>
+
+          <p class="mt-5 text-base sm:text-lg text-inklight max-w-2xl mx-auto">
+            Trusted online and offline coaching with regular worksheets, bi-monthly rehearsal exams, free study notes, and personal attention for every student.
+          </p>
+
+          <!-- 2 Main CTAs -->
+          <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button type="button" id="openDemoModalBtn" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-brand hover:bg-branddark text-white font-semibold text-sm sm:text-base shadow-md hover:shadow-lg transition-all">
+              Click here to book a free demo class
+            </button>
+            <button type="button" data-nav="free-notes" class="nav-trigger w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-ink border border-slate-300 font-semibold text-sm sm:text-base shadow-xs transition-all">
+              Click here for free notes
+            </button>
+          </div>
+          <p class="mt-4 text-xs font-medium text-tealaccent">
+            &#10003; Demo class &amp; admission form is 100% Free — No charges applied.
+          </p>
+        </div>
+
+        <!-- Quick Highlights -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 border-t border-slate-100 bg-white">
+          <div class="p-6 text-center">
+            <div class="text-2xl font-extrabold text-ink">Online + Offline</div>
+            <p class="mt-1 text-sm text-inklight">YouTube, Zoom &amp; Classroom batches</p>
+          </div>
+          <div class="p-6 text-center">
+            <div class="text-2xl font-extrabold text-ink">Every 2 Months</div>
+            <p class="mt-1 text-sm text-inklight">School &amp; board-style rehearsal exams</p>
+          </div>
+          <div class="p-6 text-center">
+            <div class="text-2xl font-extrabold text-ink">Free PDF Notes</div>
+            <p class="mt-1 text-sm text-inklight">Class-wise &amp; subject-wise downloads</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- TAB 2: COURSES ---------- -->
+    <section id="tab-courses" class="tab-panel">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-ink">Courses at Wings Education</h2>
+          <p class="mt-1 text-sm text-inklight">Updated every 2–3 months with fresh batches, YouTube playlists, and Zoom classes.</p>
+        </div>
+
+        <!-- Online / Offline Toggle -->
+        <div class="inline-flex p-1 rounded-2xl bg-slate-200/70 self-start sm:self-auto">
+          <button type="button" id="btnOnlineCourses" class="px-5 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-brand shadow-xs">
+            Online Courses
+          </button>
+          <button type="button" id="btnOfflineCourses" class="px-5 py-2 rounded-xl text-sm font-semibold transition-all text-inklight hover:text-ink">
+            Offline Academy
+          </button>
+        </div>
+      </div>
+
+      <!-- Online Courses View -->
+      <div id="viewOnlineCourses" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex flex-col">
+          <span class="inline-flex self-start px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-semibold mb-4">YouTube Channel</span>
+          <h3 class="text-lg font-bold text-ink">Free YouTube Courses</h3>
+          <p class="mt-2 text-sm text-inklight flex-1">Chapter-wise concept videos, revision marathons, and board exam tips available anytime on YouTube.</p>
+          <div class="mt-5 space-y-2 text-sm">
+            <a href="#youtube-maths" onclick="event.preventDefault(); showToast('YouTube Maths playlist link yahan connect hoga!')" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-red-50 text-ink font-medium transition-colors">
+              <span>Maths Full Syllabus</span><span class="text-red-500 text-xs font-semibold">Watch &rarr;</span>
+            </a>
+            <a href="#youtube-science" onclick="event.preventDefault(); showToast('YouTube Science playlist link yahan connect hoga!')" class="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-red-50 text-ink font-medium transition-colors">
+              <span>Science Concept Series</span><span class="text-red-500 text-xs font-semibold">Watch &rarr;</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex flex-col">
+          <span class="inline-flex self-start px-3 py-1 rounded-full bg-blue-50 text-brand text-xs font-semibold mb-4">Extra Paid Courses</span>
+          <h3 class="text-lg font-bold text-ink">Premium Recorded &amp; Guided Batches</h3>
+          <p class="mt-2 text-sm text-inklight flex-1">Structured premium courses with extra worksheets, doubt-solving groups, and full syllabus tests.</p>
+          <button type="button" onclick="openDemoModal()" class="mt-5 w-full py-2.5 rounded-xl bg-brand hover:bg-branddark text-white text-sm font-semibold transition-colors">
+            Enquire / Book Demo
+          </button>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex flex-col">
+          <span class="inline-flex self-start px-3 py-1 rounded-full bg-teal-50 text-tealaccent text-xs font-semibold mb-4">Live Zoom</span>
+          <h3 class="text-lg font-bold text-ink">Zoom Meeting Live Courses</h3>
+          <p class="mt-2 text-sm text-inklight flex-1">Interactive small-group live classes over Zoom with instant doubt clearing and weekly homework checks.</p>
+          <button type="button" onclick="openDemoModal()" class="mt-5 w-full py-2.5 rounded-xl bg-tealaccent hover:opacity-90 text-white text-sm font-semibold transition-colors">
+            Join Next Zoom Batch
+          </button>
+        </div>
+      </div>
+
+      <!-- Offline Academy View -->
+      <div id="viewOfflineCourses" class="hidden space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
+            <h3 class="text-base font-bold text-ink mb-2">Academy Timings</h3>
+            <p class="text-sm text-inklight leading-relaxed">
+              <strong class="text-ink">Mon – Sat:</strong> 3:00 PM – 8:00 PM<br/>
+              <strong class="text-ink">Sun:</strong> Special Tests / Doubt Classes<br/>
+              <span class="inline-block mt-2 text-xs text-tealaccent font-medium">Flexible evening slots available</span>
+            </p>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
+            <h3 class="text-base font-bold text-ink mb-2">Classes &amp; Boards</h3>
+            <p class="text-sm text-inklight leading-relaxed">
+              <strong class="text-ink">Classes:</strong> Nursery to Class 12 (All Subjects &amp; Streams)<br/>
+              <strong class="text-ink">Boards:</strong> PSEB, CBSE &amp; ICSE<br/>
+              <span class="inline-block mt-2 text-xs text-brand font-medium">Individual attention per batch</span>
+            </p>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
+            <h3 class="text-base font-bold text-ink mb-2">Academy Address</h3>
+            <p class="text-sm text-inklight leading-relaxed">
+              Wings Education Academy,<br/>
+              Amritsar, Punjab, India<br/>
+              <span class="inline-block mt-2 text-xs text-slate-500">[Update Exact Street Address Here]</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Testimonials -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
+          <h3 class="text-lg font-bold text-ink mb-4">Parent &amp; Student Testimonials</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+              <p class="text-sm text-inklight italic">"Every 2 months rehearsal exams helped my daughter lose her board exam fear completely. Highly recommended!"</p>
+              <p class="mt-2 text-xs font-bold text-ink">— Parent of Class 10th Student (CBSE)</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+              <p class="text-sm text-inklight italic">"Weekly practice sheets and festival celebrations keep kids motivated and genuinely happy to attend classes."</p>
+              <p class="mt-2 text-xs font-bold text-ink">— Parent of Class 6th Student (ICSE)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- TAB 3: FREE NOTES (2-Step Unlock Flow) ---------- -->
+    <section id="tab-free-notes" class="tab-panel">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-center mb-8">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-ink">Free Study Notes (PDF)</h2>
+          <p class="mt-2 text-sm text-inklight">Enter your details to instantly unlock watermarked PDF notes for your class and subject.</p>
+        </div>
+
+        <!-- Step 1: Gate Form -->
+        <div id="notesStep1" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+          <form id="notesGateForm" class="space-y-4">
+            <div>
+              <label for="noteName" class="block text-sm font-semibold text-ink mb-1">Student Name <span class="text-red-500">*</span></label>
+              <input type="text" id="noteName" required placeholder="Enter full name" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+            </div>
+
+            <div>
+              <label for="notePhone" class="block text-sm font-semibold text-ink mb-1">Phone Number <span class="text-red-500">*</span></label>
+              <input type="tel" id="notePhone" required pattern="[0-9]{10}" placeholder="10-digit mobile number" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+              <p class="mt-1 text-xs text-tealaccent font-medium">&#128274; Sirf zaroori study updates ke liye, koi spam nahi.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="noteClass" class="block text-sm font-semibold text-ink mb-1">Select Your Class <span class="text-red-500">*</span></label>
+                <select id="noteClass" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm bg-white">
+                  <option value="">-- Choose Class --</option>
+                  <option>Nursery</option>
+                  <option>LKG</option>
+                  <option>UKG</option>
+                  <option>Class 1</option>
+                  <option>Class 2</option>
+                  <option>Class 3</option>
+                  <option>Class 4</option>
+                  <option>Class 5</option>
+                  <option>Class 6</option>
+                  <option>Class 7</option>
+                  <option>Class 8</option>
+                  <option>Class 9</option>
+                  <option>Class 10</option>
+                  <option>Class 11 (Commerce)</option>
+                  <option>Class 11 (Science)</option>
+                  <option>Class 11 (Arts)</option>
+                  <option>Class 12 (Commerce)</option>
+                  <option>Class 12 (Science)</option>
+                  <option>Class 12 (Arts)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="noteSubject" class="block text-sm font-semibold text-ink mb-1">Subject <span class="text-red-500">*</span></label>
+                <select id="noteSubject" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm bg-white">
+                  <option value="">-- Choose Subject --</option>
+                  <option>Mathematics</option>
+                  <option>Science</option>
+                  <option>English</option>
+                  <option>Social Studies</option>
+                  <option>Hindi / Punjabi</option>
+                  <option>Accountancy / Business Studies</option>
+                  <option>Physics / Chemistry / Biology</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full mt-2 py-3 rounded-2xl bg-brand hover:bg-branddark text-white font-semibold text-sm shadow-sm transition-colors">
+              Unlock Free PDF Notes &rarr;
+            </button>
+          </form>
+        </div>
+
+        <!-- Step 2: Unlocked PDFs -->
+        <div id="notesStep2" class="hidden bg-white rounded-3xl border border-teal-200 shadow-sm p-6 sm:p-8">
+          <div class="flex items-start justify-between gap-4 mb-6">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-tealaccent text-xs font-semibold mb-2">&#10003; Unlocked Successfully</span>
+              <h3 id="unlockedHeading" class="text-xl font-bold text-ink">Your Free PDF Notes</h3>
+              <p class="text-xs text-inklight mt-0.5">All PDFs carry the Wings Education watermark.</p>
+            </div>
+            <button type="button" id="resetNotesBtn" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold text-ink hover:bg-slate-50">
+              Change Class
+            </button>
+          </div>
+
+          <div id="pdfList" class="space-y-3">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- TAB 4: UPCOMING EVENTS (Day-to-Day Admin Preview) ---------- -->
+    <section id="tab-events" class="tab-panel">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-ink">Upcoming Events</h2>
+          <p class="mt-1 text-sm text-inklight">Daily updated online live events, offline seminars, educational trips, and competitions.</p>
+        </div>
+        <button type="button" id="toggleEventsAdminBtn" class="self-start sm:self-auto px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-ink shadow-xs transition-colors">
+          + Manage Events (Admin Preview)
+        </button>
+      </div>
+
+      <!-- Admin Add Event Panel -->
+      <div id="eventsAdminPanel" class="hidden mb-6 p-5 rounded-3xl bg-white border border-blue-200 shadow-xs">
+        <h3 class="text-sm font-bold text-ink mb-3">Add New Upcoming Event (Saved in Database Preview)</h3>
+        <form id="addEventForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input type="text" id="newEventTitle" required placeholder="Event Title (e.g. Science Trip)" class="px-3.5 py-2 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm" />
+          <input type="date" id="newEventDate" required class="px-3.5 py-2 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm" />
+          <select id="newEventType" class="px-3.5 py-2 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm bg-white">
+            <option>Online Live Event</option>
+            <option>Offline Seminar</option>
+            <option>Educational Trip</option>
+            <option>Competition</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-brand hover:bg-branddark text-white text-sm font-semibold transition-colors">
+            + Add Event
+          </button>
+        </form>
+      </div>
+
+      <div id="eventsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- ---------- TAB 5: ABOUT US (Clickable Facility Galleries) ---------- -->
+    <section id="tab-about" class="tab-panel">
+      <div class="mb-8">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-ink">About Us &amp; Our Facilities</h2>
+        <p class="mt-2 text-sm text-inklight max-w-2xl">
+          Click any facility card below to view photos and details loaded from the database preview.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <button type="button" data-facility-id="worksheets" class="facility-card text-left p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:shadow-md hover:border-blue-300 transition-all group">
+          <div class="w-12 h-12 rounded-2xl bg-blue-50 text-brand flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition-transform">&#128221;</div>
+          <h3 class="font-bold text-lg text-ink">Weekly Practice Sheets &amp; Worksheets</h3>
+          <p class="mt-2 text-sm text-inklight leading-relaxed">Targeted weekly worksheets designed to strengthen concepts and boost speed before school tests.</p>
+          <span class="mt-4 inline-flex items-center text-xs font-semibold text-brand">View Photos &amp; Details &rarr;</span>
+        </button>
+
+        <button type="button" data-facility-id="rehearsal-exams" class="facility-card text-left p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:shadow-md hover:border-teal-300 transition-all group">
+          <div class="w-12 h-12 rounded-2xl bg-teal-50 text-tealaccent flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition-transform">&#127942;</div>
+          <h3 class="font-bold text-lg text-ink">Rehearsal Exams (Every 2 Months)</h3>
+          <p class="mt-2 text-sm text-inklight leading-relaxed">School &amp; board-style mock exams conducted every two months so students feel confident and exam-ready.</p>
+          <span class="mt-4 inline-flex items-center text-xs font-semibold text-tealaccent">View Photos &amp; Details &rarr;</span>
+        </button>
+
+        <button type="button" data-facility-id="festivals" class="facility-card text-left p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:shadow-md hover:border-amber-300 transition-all group">
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition-transform">&#127881;</div>
+          <h3 class="font-bold text-lg text-ink">Festival Celebrations</h3>
+          <p class="mt-2 text-sm text-inklight leading-relaxed">Celebrating Diwali, Lohri, Independence Day &amp; more together to build warmth, values, and unity.</p>
+          <span class="mt-4 inline-flex items-center text-xs font-semibold text-amber-700">View Photos &amp; Details &rarr;</span>
+        </button>
+
+        <button type="button" data-facility-id="subject-days" class="facility-card text-left p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:shadow-md hover:border-indigo-300 transition-all group">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition-transform">&#128300;</div>
+          <h3 class="font-bold text-lg text-ink">Subject Days (English, Maths &amp; Science)</h3>
+          <p class="mt-2 text-sm text-inklight leading-relaxed">Dedicated activity days featuring quizzes, puzzles, live experiments, and fun speaking challenges.</p>
+          <span class="mt-4 inline-flex items-center text-xs font-semibold text-indigo-600">View Photos &amp; Details &rarr;</span>
+        </button>
+
+        <button type="button" data-facility-id="art-craft" class="facility-card text-left p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:shadow-md hover:border-pink-300 transition-all group">
+          <div class="w-12 h-12 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition-transform">&#127912;</div>
+          <h3 class="font-bold text-lg text-ink">Art &amp; Craft Activities</h3>
+          <p class="mt-2 text-sm text-inklight leading-relaxed">Creative workshops that nurture imagination, fine motor skills, and balanced holistic growth.</p>
+          <span class="mt-4 inline-flex items-center text-xs font-semibold text-pink-600">View Photos &amp; Details &rarr;</span>
+        </button>
+
+        <button type="button" data-facility-id="trips-competitions" class="facility-card text-left p-6 rounded-2xl bg-white border border-slate-200 shadow-xs hover:shadow-md hover:border-emerald-300 transition-all group">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition-transform">&#128652;</div>
+          <h3 class="font-bold text-lg text-ink">Competitions, Seminars &amp; Trips</h3>
+          <p class="mt-2 text-sm text-inklight leading-relaxed">Inter-batch competitions, career guidance seminars, and memorable educational trips throughout the year.</p>
+          <span class="mt-4 inline-flex items-center text-xs font-semibold text-emerald-700">View Photos &amp; Details &rarr;</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-inklight">
+      <div>
+        <strong class="text-ink">Wings Education Academy</strong> — Amritsar, Punjab, India
+        <span class="block text-xs text-slate-400 mt-0.5">[Update Exact Street Address Here]</span>
+      </div>
+      <div class="text-xs text-slate-500">
+        &copy; 2026 Wings Education. Interactive Prototype.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== FREE DEMO CLASS / ADMISSION FORM MODAL ===================== -->
+  <div id="demoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+        <div>
+          <h3 class="text-lg font-extrabold text-ink">Book a Free Demo Class</h3>
+          <p class="text-xs font-semibold text-tealaccent">&#10003; Admission Form is 100% Free — No charges applied.</p>
+        </div>
+        <button type="button" id="closeDemoModal" aria-label="Close Form" class="p-2 rounded-xl text-inklight hover:bg-slate-200/70">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto custom-scroll">
+        <form id="demoForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <input type="text" id="dfStudentName" required placeholder="Student Name *" class="px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm" />
+            <input type="date" id="dfDob" required title="Date of Birth" class="px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm" />
+            <input type="text" id="dfFatherName" required placeholder="Father's Name *" class="px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm" />
+            <input type="text" id="dfFatherOcc" placeholder="Father's Occupation" class="px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm" />
+            <input type="text" id="dfMotherName" required placeholder="Mother's Name *" class="px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm" />
+            <input type="text" id="dfMotherOcc" placeholder="Mother's Occupation" class="px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm" />
+
+            <select id="dfClass" required class="px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm bg-white">
+              <option value="">Select Class *</option>
+              <option>Nursery</option>
+              <option>LKG</option>
+              <option>UKG</option>
+              <option>Class 1</option>
+              <option>Class 2</option>
+              <option>Class 3</option>
+              <option>Class 4</option>
+              <option>Class 5</option>
+              <option>Class 6</option>
+              <option>Class 7</option>
+              <option>Class 8</option>
+              <option>Class 9</option>
+              <option>Class 10</option>
+              <option>Class 11 (Commerce)</option>
+              <option>Class 11 (Science)</option>
+              <option>Class 11 (Arts)</option>
+              <option>Class 12 (Commerce)</option>
+              <option>Class 12 (Science)</option>
+              <option>Class 12 (Arts)</option>
+            </select>
+
+            <select id="dfBoard" required class="px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm bg-white">
+              <option value="">Select School Board *</option>
+              <option>PSEB</option>
+              <option>CBSE</option>
+              <option>ICSE</option>
+            </select>
+
+            <input type="text" id="dfSchool" required placeholder="School Name *" class="px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm" />
+            <input type="tel" id="dfPhone" required pattern="[0-9]{10}" placeholder="Parent Phone Number *" class="px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm" />
+          </div>
+
+          <input type="text" id="dfSubjects" required placeholder="Subjects Interested In (e.g. Maths, Science, English) *" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm" />
+          <textarea id="dfAddress" required rows="2" placeholder="Home Address *" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm"></textarea>
+
+          <label class="flex items-start gap-2.5 text-xs text-inklight cursor-pointer">
+            <input type="checkbox" required class="mt-0.5 rounded border-slate-300 text-brand focus:ring-brand" />
+            <span>I agree that this information will only be used by Wings Education for demo class and admission follow-up.</span>
+          </label>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-brand hover:bg-branddark text-white font-semibold text-sm shadow-sm transition-colors">
+            Submit Free Demo Request
+          </button>
+        </form>
+
+        <!-- Success Confirmation -->
+        <div id="demoSuccess" class="hidden text-center py-8 space-y-4">
+          <div class="w-16 h-16 mx-auto rounded-full bg-teal-50 text-tealaccent flex items-center justify-center text-3xl">&#10003;</div>
+          <h4 class="text-xl font-extrabold text-ink">Thank You! Request Received</h4>
+          <p class="text-sm text-inklight max-w-md mx-auto">
+            <strong>We will get back to you within 24 hours.</strong><br/>
+            Your details have been saved securely (prototype preview).
+          </p>
+          <div class="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+            <button type="button" id="copyWhatsAppBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+              Copy WhatsApp Summary
+            </button>
+            <button type="button" id="demoDoneBtn" class="px-5 py-2.5 rounded-xl border border-slate-300 text-ink text-xs font-semibold hover:bg-slate-50">
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ABOUT US FACILITY GALLERY MODAL ===================== -->
+  <div id="facilityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+        <div>
+          <h3 id="facilityModalTitle" class="text-lg font-extrabold text-ink">Facility Details</h3>
+          <p class="text-xs text-inklight mt-0.5">Loaded dynamically from localStorage database preview</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="toggleFacilityAdminBtn" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-ink transition-colors">
+            + Manage Gallery (Admin)
+          </button>
+          <button type="button" id="closeFacilityModal" aria-label="Close Facility Modal" class="p-2 rounded-xl text-inklight hover:bg-slate-200/70 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6 overflow-y-auto custom-scroll space-y-5">
+        <p id="facilityModalDesc" class="text-sm text-inklight leading-relaxed"></p>
+
+        <!-- Admin Add Image / Text Form -->
+        <div id="facilityAdminPanel" class="hidden p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <h4 class="text-xs font-bold text-ink uppercase tracking-wide mb-3">Add New Photo &amp; Caption to Database</h4>
+          <form id="addFacilityItemForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="url" id="newFacilityImgUrl" placeholder="Image URL (optional — blank leaves placeholder)" class="px-3.5 py-2 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm bg-white" />
+            <input type="text" id="newFacilityCaption" required placeholder="Caption / Short Text" class="px-3.5 py-2 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm bg-white" />
+            <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-brand hover:bg-branddark text-white text-sm font-semibold transition-colors">
+              + Save Photo &amp; Text
+            </button>
+          </form>
+        </div>
+
+        <!-- Gallery Grid -->
+        <div id="facilityGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== RIGHT-SIDE FLOATING AI CHATBOT CIRCLE ===================== -->
+  <div class="fixed bottom-5 right-5 z-50 flex flex-col items-end">
+    <!-- Chat Window -->
+    <div id="chatWindow" class="hidden mb-3 w-[calc(100vw-2.5rem)] max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col" style="height: 430px;">
+      <div class="px-5 py-3.5 bg-brand text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold text-sm">AI</div>
+          <div>
+            <div class="text-sm font-bold leading-tight">Wings AI Helper</div>
+            <div class="text-[11px] text-blue-100 leading-tight">Reads live events, courses &amp; address</div>
+          </div>
+        </div>
+        <button type="button" id="closeChatBtn" class="p-1.5 rounded-lg hover:bg-white/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="chatMessages" class="flex-1 p-4 overflow-y-auto custom-scroll space-y-3 bg-slate-50 text-sm">
+        <div class="bg-white border border-slate-200 text-ink p-3 rounded-2xl rounded-tl-sm shadow-xs">
+          Namaste! Main <strong>Wings AI Helper</strong> hoon. Aap mujhse <em>upcoming events</em>, <em>courses</em>, <em>free notes</em>, ya <em>academy address</em> poochh sakte hain!
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="chat-chip px-3 py-1 rounded-full bg-blue-50 text-brand text-xs font-semibold hover:bg-blue-100">Upcoming events?</button>
+          <button type="button" class="chat-chip px-3 py-1 rounded-full bg-teal-50 text-tealaccent text-xs font-semibold hover:bg-teal-100">Academy address?</button>
+          <button type="button" class="chat-chip px-3 py-1 rounded-full bg-slate-200/70 text-ink text-xs font-semibold hover:bg-slate-200">Free notes?</button>
+        </div>
+      </div>
+
+      <form id="chatForm" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+        <input type="text" id="chatInput" placeholder="Ask something..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 focus:border-brand outline-none text-sm" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-brand hover:bg-branddark text-white text-sm font-semibold">Send</button>
+      </form>
+    </div>
+
+    <!-- Floating Circle Button -->
+    <button type="button" id="chatToggleBtn" aria-label="Open AI Help Chatbot" class="w-14 h-14 rounded-full bg-brand hover:bg-branddark text-white shadow-xl flex items-center justify-center transition-transform hover:scale-105">
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+    </button>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-5 py-2.5 rounded-2xl bg-ink text-white text-xs font-semibold shadow-lg"></div>
+
+  <!-- ===================== JAVASCRIPT LOGIC ===================== -->
   <script>
-    async function loadEvents() {
-      const container = document.getElementById("events-list");
-      try {
-        const res = await fetch("./data/events.json", { cache: "no-store" });
-        const data = await res.json();
-        const events = Array.isArray(data.events) ? data.events : [];
-        if (!events.length) {
-          container.innerHTML = "<p>No upcoming events right now.</p>";
+    (function () {
+      // ---------- Toast Utility ----------
+      const toastEl = document.getElementById('toast');
+      let toastTimer;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2600);
+      }
+      window.showToast = showToast;
+
+      // ---------- 1. Navigation Tabs ----------
+      const navButtons = document.querySelectorAll('.nav-btn');
+      const mobileNavButtons = document.querySelectorAll('.mobile-nav-btn');
+      const panels = document.querySelectorAll('.tab-panel');
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileNav = document.getElementById('mobileNav');
+
+      function switchTab(tabId) {
+        panels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+        navButtons.forEach(b => {
+          const isActive = b.getAttribute('data-nav') === tabId;
+          b.className = 'nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-colors ' +
+            (isActive ? 'bg-blue-50 text-brand' : 'text-inklight hover:text-ink hover:bg-slate-100');
+        });
+        mobileNavButtons.forEach(b => {
+          const isActive = b.getAttribute('data-nav') === tabId;
+          b.className = 'mobile-nav-btn w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold ' +
+            (isActive ? 'bg-blue-50 text-brand' : 'text-inklight hover:bg-slate-100');
+        });
+        mobileNav.classList.add('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-nav]').forEach(el => {
+        el.addEventListener('click', () => switchTab(el.getAttribute('data-nav')));
+      });
+      mobileMenuBtn.addEventListener('click', () => mobileNav.classList.toggle('hidden'));
+
+      // ---------- 2. Courses Toggle (Online / Offline) ----------
+      const btnOnline = document.getElementById('btnOnlineCourses');
+      const btnOffline = document.getElementById('btnOfflineCourses');
+      const viewOnline = document.getElementById('viewOnlineCourses');
+      const viewOffline = document.getElementById('viewOfflineCourses');
+
+      btnOnline.addEventListener('click', () => {
+        viewOnline.classList.remove('hidden');
+        viewOffline.classList.add('hidden');
+        btnOnline.className = 'px-5 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-brand shadow-xs';
+        btnOffline.className = 'px-5 py-2 rounded-xl text-sm font-semibold transition-all text-inklight hover:text-ink';
+      });
+      btnOffline.addEventListener('click', () => {
+        viewOffline.classList.remove('hidden');
+        viewOnline.classList.add('hidden');
+        btnOffline.className = 'px-5 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-brand shadow-xs';
+        btnOnline.className = 'px-5 py-2 rounded-xl text-sm font-semibold transition-all text-inklight hover:text-ink';
+      });
+
+      // ---------- 3. Free Notes 2-Step Unlock Flow ----------
+      const notesGateForm = document.getElementById('notesGateForm');
+      const notesStep1 = document.getElementById('notesStep1');
+      const notesStep2 = document.getElementById('notesStep2');
+      const unlockedHeading = document.getElementById('unlockedHeading');
+      const pdfList = document.getElementById('pdfList');
+      const resetNotesBtn = document.getElementById('resetNotesBtn');
+
+      notesGateForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('noteName').value.trim();
+        const cls = document.getElementById('noteClass').value;
+        const subject = document.getElementById('noteSubject').value;
+
+        unlockedHeading.textContent = `${cls} — ${subject} Notes (Hi ${name}!)`;
+        pdfList.innerHTML = [
+          `${subject} Chapter 1–3 Quick Revision Notes`,
+          `${subject} Important Practice Questions & Solutions`,
+          `${subject} Formula / Summary Sheet (Watermarked)`
+        ].map(title => `
+          <div class="flex items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div>
+              <p class="text-sm font-bold text-ink">${title}</p>
+              <p class="text-xs text-inklight">PDF • ${cls} • Wings Education Watermark</p>
+            </div>
+            <button type="button" onclick="showToast('Sample PDF download started!')" class="shrink-0 px-4 py-2 rounded-xl bg-tealaccent hover:opacity-90 text-white text-xs font-semibold">
+              Download PDF
+            </button>
+          </div>
+        `).join('');
+
+        notesStep1.classList.add('hidden');
+        notesStep2.classList.remove('hidden');
+        showToast('Free PDF notes unlocked!');
+      });
+
+      resetNotesBtn.addEventListener('click', () => {
+        notesStep2.classList.add('hidden');
+        notesStep1.classList.remove('hidden');
+      });
+
+      // ---------- 4. Free Demo Class / Admission Modal ----------
+      const demoModal = document.getElementById('demoModal');
+      const demoForm = document.getElementById('demoForm');
+      const demoSuccess = document.getElementById('demoSuccess');
+      let lastWhatsAppSummary = '';
+
+      function openDemoModal() {
+        demoForm.classList.remove('hidden');
+        demoSuccess.classList.add('hidden');
+        demoModal.classList.remove('hidden');
+        demoModal.classList.add('flex');
+      }
+      window.openDemoModal = openDemoModal;
+
+      document.getElementById('openDemoModalBtn').addEventListener('click', openDemoModal);
+      document.getElementById('closeDemoModal').addEventListener('click', () => {
+        demoModal.classList.add('hidden');
+        demoModal.classList.remove('flex');
+      });
+      document.getElementById('demoDoneBtn').addEventListener('click', () => {
+        demoModal.classList.add('hidden');
+        demoModal.classList.remove('flex');
+      });
+      demoModal.addEventListener('click', (e) => {
+        if (e.target === demoModal) {
+          demoModal.classList.add('hidden');
+          demoModal.classList.remove('flex');
+        }
+      });
+
+      demoForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const student = document.getElementById('dfStudentName').value.trim();
+        const cls = document.getElementById('dfClass').value;
+        const board = document.getElementById('dfBoard').value;
+        const phone = document.getElementById('dfPhone').value.trim();
+        const subjects = document.getElementById('dfSubjects').value.trim();
+        lastWhatsAppSummary = `New Free Demo Request - Wings Education%0AStudent: ${student}%0AClass: ${cls} (${board})%0ASubjects: ${subjects}%0APhone: ${phone}`;
+
+        demoForm.classList.add('hidden');
+        demoSuccess.classList.remove('hidden');
+        demoForm.reset();
+        showToast('Free demo request saved! 24h callback confirmed.');
+      });
+
+      document.getElementById('copyWhatsAppBtn').addEventListener('click', () => {
+        const temp = document.createElement('textarea');
+        temp.value = decodeURIComponent(lastWhatsAppSummary.replace(/%0A/g, '\n'));
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast('WhatsApp summary copied to clipboard!');
+        } catch (err) {
+          showToast('Could not copy summary.');
+        }
+        document.body.removeChild(temp);
+      });
+
+      // ---------- 5. Upcoming Events (Live localStorage Admin Preview) ----------
+      const EVENTS_STORAGE_KEY = 'wings_upcoming_events_v1';
+      const defaultEvents = [
+        { id: 'ev-1', title: 'Science Educational Trip (Science City)', date: '2026-12-28', type: 'Educational Trip' },
+        { id: 'ev-2', title: 'Board Exam Strategy Live Webinar', date: '2026-12-30', type: 'Online Live Event' },
+        { id: 'ev-3', title: 'Inter-Batch Maths Quiz Competition', date: '2027-01-05', type: 'Competition' },
+        { id: 'ev-4', title: 'Career Guidance Seminar for Parents', date: '2027-01-12', type: 'Offline Seminar' }
+      ];
+
+      function loadEvents() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(EVENTS_STORAGE_KEY));
+          if (Array.isArray(saved)) return saved;
+        } catch (err) {}
+        return [...defaultEvents];
+      }
+      let upcomingEventsData = loadEvents();
+
+      function saveEvents() {
+        try {
+          localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(upcomingEventsData));
+        } catch (err) {}
+      }
+
+      const eventsGrid = document.getElementById('eventsGrid');
+      function renderEvents() {
+        if (!upcomingEventsData.length) {
+          eventsGrid.innerHTML = '<div class="col-span-full p-6 text-center rounded-2xl bg-white border border-slate-200 text-sm text-inklight">No upcoming events right now. Use Admin Preview to add one!</div>';
           return;
         }
-        container.innerHTML = events.map(ev => `
-          <article class="card">
-            ${ev.image ? `<img src=".${ev.image}" alt="${ev.title}" />` : ""}
-            <h3>${ev.title}</h3>
-            <p><small>${ev.category || "Event"} • ${ev.date || ""}</small></p>
-            <p>${ev.description || ""}</p>
-          </article>
-        `).join("");
-      } catch (e) {
-        container.innerHTML = "<p>Could not load events.</p>";
+        eventsGrid.innerHTML = upcomingEventsData.map(ev => `
+          <div class="p-5 rounded-3xl bg-white border border-slate-200 shadow-xs flex items-start justify-between gap-4">
+            <div>
+              <span class="inline-flex px-3 py-1 rounded-full bg-blue-50 text-brand text-xs font-semibold mb-2">${ev.type}</span>
+              <h3 class="text-lg font-bold text-ink">${ev.title}</h3>
+              <p class="text-xs font-medium text-inklight mt-1">Date: ${ev.date}</p>
+            </div>
+            <button type="button" onclick="window.__deleteEvent('${ev.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold">
+              Delete
+            </button>
+          </div>
+        `).join('');
       }
-    }
-    loadEvents();
+      window.__deleteEvent = function (id) {
+        upcomingEventsData = upcomingEventsData.filter(e => e.id !== id);
+        saveEvents();
+        renderEvents();
+        showToast('Event deleted!');
+      };
+      renderEvents();
+
+      document.getElementById('toggleEventsAdminBtn').addEventListener('click', () => {
+        document.getElementById('eventsAdminPanel').classList.toggle('hidden');
+      });
+      document.getElementById('addEventForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        upcomingEventsData.unshift({
+          id: 'ev-' + Date.now(),
+          title: document.getElementById('newEventTitle').value.trim(),
+          date: document.getElementById('newEventDate').value,
+          type: document.getElementById('newEventType').value
+        });
+        saveEvents();
+        renderEvents();
+        e.target.reset();
+        showToast('New event added to Upcoming Events!');
+      });
+
+      // ---------- 6. Smart AI Chatbot (Reads Live Data) ----------
+      const chatWindow = document.getElementById('chatWindow');
+      const chatMessages = document.getElementById('chatMessages');
+      const chatInput = document.getElementById('chatInput');
+
+      document.getElementById('chatToggleBtn').addEventListener('click', () => chatWindow.classList.toggle('hidden'));
+      document.getElementById('closeChatBtn').addEventListener('click', () => chatWindow.classList.add('hidden'));
+
+      function appendMessage(text, sender) {
+        const div = document.createElement('div');
+        div.className = sender === 'user'
+          ? 'ml-auto max-w-[82%] bg-brand text-white px-3.5 py-2 rounded-2xl rounded-tr-sm text-sm'
+          : 'mr-auto max-w-[90%] bg-white border border-slate-200 text-ink px-3.5 py-2 rounded-2xl rounded-tl-sm text-sm shadow-xs';
+        div.innerHTML = text;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      function getBotReply(rawQuery) {
+        const q = rawQuery.toLowerCase();
+        if (q.includes('event') || q.includes('trip') || q.includes('seminar') || q.includes('competition') || q.includes('live')) {
+          if (!upcomingEventsData.length) return 'Abhi koi upcoming event scheduled nahi hai.';
+          const list = upcomingEventsData.map(e => `• <strong>${e.title}</strong> (${e.type} — ${e.date})`).join('<br/>');
+          return `Humare latest upcoming events yeh hain:<br/>${list}`;
+        }
+        if (q.includes('address') || q.includes('location') || q.includes('kahan')) {
+          return 'Hamari academy ka address hai: <strong>Wings Education Academy, Amritsar, Punjab, India</strong>.';
+        }
+        if (q.includes('note') || q.includes('pdf')) {
+          return 'Free PDF Notes ke liye <strong>Free Notes</strong> tab mein apna Name, Phone, Class (Nursery to 12th) aur Subject select karein — notes turant unlock ho jaayenge!';
+        }
+        if (q.includes('demo') || q.includes('admission') || q.includes('fee')) {
+          return 'Demo class aur admission form <strong>100% Free</strong> hai! Home page par <em>"Click here to book a free demo class"</em> dabakar form bhar dein.';
+        }
+        return 'Main <strong>upcoming events</strong>, <strong>courses</strong>, <strong>free notes</strong>, aur <strong>academy address</strong> ke baare mein madad kar sakta hoon. Koi specific sawaal poochhein!';
+      }
+
+      document.getElementById('chatForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+        appendMessage(text, 'user');
+        chatInput.value = '';
+        setTimeout(() => appendMessage(getBotReply(text), 'bot'), 280);
+      });
+
+      document.querySelectorAll('.chat-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const text = chip.textContent.trim();
+          appendMessage(text, 'user');
+          setTimeout(() => appendMessage(getBotReply(text), 'bot'), 280);
+        });
+      });
+
+      // ---------- 7. About Us Facility Gallery Modal ----------
+      const FACILITIES_STORAGE_KEY = 'wings_about_facilities_v1';
+      const defaultFacilitiesData = {
+        'worksheets': {
+          title: 'Weekly Practice Sheets & Worksheets',
+          desc: 'Har hafte students ko chapter-wise practice sheets milti hain taaki concepts clear rahein aur school tests se pehle full confidence aa jaaye.',
+          items: [
+            { id: 'ws-1', img: 'https://placehold.co/600x400/EFF6FF/2563EB?text=Weekly+Maths+Worksheet', caption: 'Class 9th & 10th Maths weekly practice sheet with board questions.' },
+            { id: 'ws-2', img: 'https://placehold.co/600x400/F0FDFA/0F766E?text=Science+Revision+Sheet', caption: 'Focused Science revision worksheets for quick concept recall.' }
+          ]
+        },
+        'rehearsal-exams': {
+          title: 'Rehearsal Exams (Every 2 Months)',
+          desc: 'Har 2 mahine mein school/board style mock exams conduct hote hain jisse students ko time management aur exam presentation ki practice hoti hai.',
+          items: [
+            { id: 're-1', img: 'https://placehold.co/600x400/F0FDFA/0F766E?text=Bi-Monthly+Rehearsal+Exam', caption: 'Students attempting board-style rehearsal exam at the academy.' },
+            { id: 're-2', img: 'https://placehold.co/600x400/EFF6FF/1D4ED8?text=Answer+Sheet+Feedback', caption: 'Detailed answer-sheet review with parents every 2 months.' }
+          ]
+        },
+        'festivals': {
+          title: 'Festival Celebrations',
+          desc: 'Diwali, Lohri, Independence Day aur doosre festivals milkar manaye jaate hain taaki padhai ke saath values aur bonding bhi strong ho.',
+          items: [
+            { id: 'fe-1', img: 'https://placehold.co/600x400/FFFBEB/D97706?text=Diwali+Celebration', caption: 'Diwali rangoli & cultural celebration with students.' },
+            { id: 'fe-2', img: 'https://placehold.co/600x400/FEF3C7/B45309?text=Lohri+Fun+Day', caption: 'Lohri celebration filled with joy and group activities.' }
+          ]
+        },
+        'subject-days': {
+          title: 'Subject Days (English, Maths & Science)',
+          desc: 'Dedicated subject days par live experiments, quizzes, puzzles aur speaking challenges hote hain.',
+          items: [
+            { id: 'sd-1', img: 'https://placehold.co/600x400/EEF2FF/4F46E5?text=Science+Day+Experiments', caption: 'Live Science Day model showcase by middle school batches.' },
+            { id: 'sd-2', img: 'https://placehold.co/600x400/EFF6FF/2563EB?text=Maths+Quiz+Challenge', caption: 'Fast-paced Maths Day quiz and puzzle competition.' }
+          ]
+        },
+        'art-craft': {
+          title: 'Art & Craft Activities',
+          desc: 'Creative workshops jo imagination, focus aur balanced holistic growth ko badhawa dete hain.',
+          items: [
+            { id: 'ac-1', img: 'https://placehold.co/600x400/FDF2F8/DB2777?text=Art+%26+Craft+Workshop', caption: 'Weekend craft workshop showcasing handmade student projects.' }
+          ]
+        },
+        'trips-competitions': {
+          title: 'Competitions, Seminars & Trips',
+          desc: 'Inter-batch competitions, career guidance seminars aur memorable educational trips poore saal organized kiye jaate hain.',
+          items: [
+            { id: 'tc-1', img: 'https://placehold.co/600x400/ECFDF5/059669?text=Science+City+Trip', caption: 'Annual Science City educational trip with students.' },
+            { id: 'tc-2', img: 'https://placehold.co/600x400/EFF6FF/2563EB?text=Career+Seminar', caption: 'Career guidance seminar for Class 10th–12th students & parents.' }
+          ]
+        }
+      };
+
+      function loadFacilitiesData() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(FACILITIES_STORAGE_KEY));
+          if (saved && typeof saved === 'object') return saved;
+        } catch (err) {}
+        return JSON.parse(JSON.stringify(defaultFacilitiesData));
+      }
+
+      let facilitiesData = loadFacilitiesData();
+      let activeFacilityId = null;
+
+      function saveFacilitiesData() {
+        try {
+          localStorage.setItem(FACILITIES_STORAGE_KEY, JSON.stringify(facilitiesData));
+        } catch (err) {}
+      }
+
+      const facilityModal = document.getElementById('facilityModal');
+      const facilityModalTitle = document.getElementById('facilityModalTitle');
+      const facilityModalDesc = document.getElementById('facilityModalDesc');
+      const facilityGalleryGrid = document.getElementById('facilityGalleryGrid');
+      const facilityAdminPanel = document.getElementById('facilityAdminPanel');
+
+      function renderFacilityGallery() {
+        if (!activeFacilityId || !facilitiesData[activeFacilityId]) return;
+        const data = facilitiesData[activeFacilityId];
+        facilityModalTitle.textContent = data.title;
+        facilityModalDesc.textContent = data.desc;
+
+        if (!data.items.length) {
+          facilityGalleryGrid.innerHTML = '<div class="col-span-full p-6 text-center rounded-2xl bg-slate-50 border border-slate-200 text-sm text-inklight">Abhi koi photo add nahi hui hai. Admin button se add karein!</div>';
+          return;
+        }
+        facilityGalleryGrid.innerHTML = data.items.map(item => `
+          <div class="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xs flex flex-col">
+            <img src="${item.img}" alt="${item.caption.replace(/"/g, '&quot;')}" onerror="this.src='https://placehold.co/600x400/F1F5F9/475569?text=Wings+Education'" class="w-full h-44 object-cover bg-slate-100" />
+            <div class="p-3.5 flex items-start justify-between gap-2 flex-1">
+              <p class="text-xs font-medium text-ink leading-relaxed">${item.caption}</p>
+              <button type="button" onclick="window.__deleteFacilityItem('${item.id}')" class="shrink-0 px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-semibold">Delete</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      window.__deleteFacilityItem = function (itemId) {
+        if (!activeFacilityId || !facilitiesData[activeFacilityId]) return;
+        facilitiesData[activeFacilityId].items = facilitiesData[activeFacilityId].items.filter(i => i.id !== itemId);
+        saveFacilitiesData();
+        renderFacilityGallery();
+        showToast('Photo removed from gallery database!');
+      };
+
+      document.querySelectorAll('.facility-card').forEach(card => {
+        card.addEventListener('click', () => {
+          activeFacilityId = card.getAttribute('data-facility-id');
+          renderFacilityGallery();
+          facilityAdminPanel.classList.add('hidden');
+          facilityModal.classList.remove('hidden');
+          facilityModal.classList.add('flex');
+        });
+      });
+
+      document.getElementById('closeFacilityModal').addEventListener('click', () => {
+        facilityModal.classList.add('hidden');
+        facilityModal.classList.remove('flex');
+      });
+      facilityModal.addEventListener('click', (e) => {
+        if (e.target === facilityModal) {
+          facilityModal.classList.add('hidden');
+          facilityModal.classList.remove('flex');
+        }
+      });
+      document.getElementById('toggleFacilityAdminBtn').addEventListener('click', () => {
+        facilityAdminPanel.classList.toggle('hidden');
+      });
+      document.getElementById('addFacilityItemForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!activeFacilityId || !facilitiesData[activeFacilityId]) return;
+        const rawUrl = document.getElementById('newFacilityImgUrl').value.trim();
+        const caption = document.getElementById('newFacilityCaption').value.trim();
+        const imgUrl = rawUrl || `https://placehold.co/600x400/EFF6FF/2563EB?text=${encodeURIComponent(caption.slice(0, 20))}`;
+        facilitiesData[activeFacilityId].items.unshift({
+          id: 'fi-' + Date.now(),
+          img: imgUrl,
+          caption
+        });
+        saveFacilitiesData();
+        renderFacilityGallery();
+        e.target.reset();
+        showToast('New photo & caption saved to database!');
+      });
+    })();
   </script>
 </body>
 </html>
