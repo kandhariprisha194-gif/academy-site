@@ -1,292 +1,261 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Wings Education — Admin Panel</title>
-  <style>
-    body { font-family: system-ui, Arial, sans-serif; max-width: 900px; margin: 32px auto; padding: 0 16px; background: #f7f8fa; color: #1f2937; }
-    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
-    button { background: #111827; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    button.secondary { background: #e5e7eb; color: #111827; }
-    button.danger { background: #dc2626; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
-    .event-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-top: 10px; }
-    .thumb { width: 72px; height: 54px; object-fit: cover; border-radius: 6px; background: #f3f4f6; }
-    .status { margin-top: 10px; font-size: 14px; font-weight: 600; }
-  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-  <h1>Wings Education — Admin Panel</h1>
-
-  <div class="card">
-    <h2>1. Connect Your GitHub Repo</h2>
-    <div class="grid">
-      <div><label>GitHub Username / Owner</label><input id="owner" value="kandhariprisha194-gif" /></div>
-      <div><label>Repository Name</label><input id="repo" value="academy-site" /></div>
-      <div><label>Branch</label><input id="branch" value="main" /></div>
-      <div><label>Fine-Grained Token (Contents Read/Write)</label><input id="token" type="password" placeholder="github_pat_..." /></div>
-    </div>
-    <div class="row">
-      <button onclick="saveConfigAndLoad()">Connect & Load Events</button>
-      <button class="secondary" onclick="clearToken()">Forget Token</button>
-    </div>
-    <div id="status" class="status"></div>
-  </div>
-
-  <div class="card">
-    <h2>2. Add / Edit Event</h2>
-    <input type="hidden" id="editIndex" value="-1" />
-    <div class="grid">
-      <div><label>Title</label><input id="title" placeholder="Free Demo & Batch Orientation" /></div>
-      <div><label>Date & Time</label><input id="date" type="datetime-local" /></div>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <div class="max-w-5xl mx-auto px-4 py-8 space-y-6">
+    <header class="bg-white border border-slate-200 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <label>Category</label>
-        <select id="category">
-          <option>Demo Class</option>
-          <option>Admissions</option>
-          <option>Exam Prep</option>
-          <option>Workshop</option>
-        </select>
+        <h1 class="text-2xl font-extrabold">Admin Panel</h1>
+        <p class="text-sm text-slate-600">Manage Events, Free Notes PDFs, and Facility Photos directly in GitHub.</p>
       </div>
-      <div><label>Poster Image</label><input id="imageFile" type="file" accept="image/*" /></div>
-    </div>
-    <div style="margin-top:12px;">
-      <label>Description</label>
-      <textarea id="description" rows="3" placeholder="Nursery to Class 12 & JEE/NEET counseling"></textarea>
-    </div>
-    <div class="row">
-      <button onclick="saveEvent()">Save Event to GitHub</button>
-      <button class="secondary" onclick="resetForm()">Cancel / Clear</button>
-    </div>
-  </div>
+      <a href="../" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold hover:bg-slate-50">
+        &larr; View Site
+      </a>
+    </header>
 
-  <div class="card">
-    <h2>3. Current Events</h2>
-    <div id="eventsList">Not loaded yet.</div>
+    <!-- GitHub Connection -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <h2 class="text-base font-bold">1. Connect Repository</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input id="ghOwner" value="kandhariprisha194-gif" placeholder="Owner" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="ghRepo" value="academy-site" placeholder="Repo" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="ghBranch" value="main" placeholder="Branch" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="ghToken" type="password" placeholder="Fine-grained PAT" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="loadAllBtn" type="button" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">
+          Load All Data
+        </button>
+        <span id="statusMsg" class="text-sm text-slate-600"></span>
+      </div>
+    </section>
+
+    <!-- Section Tabs -->
+    <div class="flex gap-2">
+      <button data-tab="events" class="admin-tab px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white">Events</button>
+      <button data-tab="notes" class="admin-tab px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700">Free Notes</button>
+      <button data-tab="facilities" class="admin-tab px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700">Facilities &amp; Photos</button>
+    </div>
+
+    <!-- EVENTS PANEL -->
+    <section id="panel-events" class="admin-panel bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <h2 class="text-lg font-bold">Upcoming Events (`data/events.json`)</h2>
+      <form id="eventForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input id="evTitle" required placeholder="Event Title" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="evDate" type="date" required class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="evType" value="Competition" placeholder="Type" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <button class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">Add Event</button>
+      </form>
+      <input id="evDesc" placeholder="Optional description" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+      <div id="eventsList" class="space-y-2"></div>
+      <button id="saveEventsBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
+        Save Events to GitHub
+      </button>
+    </section>
+
+    <!-- NOTES PANEL -->
+    <section id="panel-notes" class="admin-panel hidden bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <h2 class="text-lg font-bold">Free Notes PDFs (`data/notes.json`)</h2>
+      <form id="noteForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input id="ntClass" required placeholder="Class (e.g. Class 10)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="ntSubject" required placeholder="Subject (e.g. Mathematics)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="ntTitle" required placeholder="PDF Title" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <button class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">Add Note</button>
+      </form>
+      <input id="ntUrl" required type="url" placeholder="PDF URL (e.g. https://.../worksheet.pdf)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+      <div id="notesList" class="space-y-2"></div>
+      <button id="saveNotesBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
+        Save Notes to GitHub
+      </button>
+    </section>
+
+    <!-- FACILITIES PANEL -->
+    <section id="panel-facilities" class="admin-panel hidden bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <h2 class="text-lg font-bold">Facility Photos (`data/facilities.json`)</h2>
+      <form id="facilityForm" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <select id="facId" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+          <option value="worksheets">Weekly Practice Sheets</option>
+          <option value="rehearsal-exams">Rehearsal Exams</option>
+          <option value="festivals">Festival Celebrations</option>
+          <option value="subject-days">Subject Days</option>
+          <option value="art-craft">Art &amp; Craft Activities</option>
+          <option value="trips-competitions">Competitions, Seminars &amp; Trips</option>
+        </select>
+        <input id="facPhoto" required type="url" placeholder="Photo URL (https://... or ./assets/...)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        <button class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">Add Photo</button>
+      </form>
+      <div id="facilitiesList" class="space-y-2"></div>
+      <button id="saveFacilitiesBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">
+        Save Facilities to GitHub
+      </button>
+    </section>
   </div>
 
   <script>
-    let eventsData = [];
-    let eventsSha = null;
+    const state = {
+      events: { items: [], sha: null },
+      notes: { items: [], sha: null },
+      facilities: { items: [], sha: null }
+    };
+
+    const setStatus = (msg) => { document.getElementById('statusMsg').textContent = msg; };
 
     function cfg() {
       return {
-        owner: document.getElementById("owner").value.trim(),
-        repo: document.getElementById("repo").value.trim(),
-        branch: document.getElementById("branch").value.trim() || "main",
-        token: document.getElementById("token").value.trim()
+        owner: document.getElementById('ghOwner').value.trim(),
+        repo: document.getElementById('ghRepo').value.trim(),
+        branch: document.getElementById('ghBranch').value.trim() || 'main',
+        token: document.getElementById('ghToken').value.trim()
       };
     }
 
-    function setStatus(msg, isErr = false) {
-      const el = document.getElementById("status");
-      el.textContent = msg;
-      el.style.color = isErr ? "#dc2626" : "#059669";
-    }
-
-    function saveConfigAndLoad() {
-      const c = cfg();
-      if (!c.owner || !c.repo || !c.token) return setStatus("Owner, repo, aur token bharo.", true);
-      sessionStorage.setItem("gh_cfg", JSON.stringify(c));
-      loadEventsFromGitHub();
-    }
-
-    function clearToken() {
-      sessionStorage.removeItem("gh_cfg");
-      document.getElementById("token").value = "";
-      setStatus("Token cleared from this browser tab.");
-    }
-
-    function toBase64Unicode(str) {
-      return btoa(unescape(encodeURIComponent(str)));
-    }
-
-    function fromBase64Unicode(b64) {
-      return decodeURIComponent(escape(atob(b64.replace(/\n/g, ""))));
-    }
-
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(",")[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function ghRequest(path, method = "GET", body = null) {
-      const c = cfg();
-      const res = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo}/contents/${path}`, {
-        method,
-        headers: {
-          "Authorization": `Bearer ${c.token}`,
-          "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
-        },
-        body: body ? JSON.stringify(body) : null
-      });
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || `GitHub API error (${res.status})`);
-      }
-      return res.json();
-    }
-
-    async function loadEventsFromGitHub() {
-      setStatus("Loading events...");
-      try {
-        const c = cfg();
-        const file = await ghRequest(`data/events.json?ref=${encodeURIComponent(c.branch)}`);
-        eventsSha = file.sha;
-        const parsed = JSON.parse(fromBase64Unicode(file.content));
-        eventsData = Array.isArray(parsed.events) ? parsed.events : [];
-        renderEvents();
-        setStatus("Loaded from GitHub.");
-      } catch (e) {
-        if (String(e.message).includes("Not Found")) {
-          eventsData = [];
-          eventsSha = null;
-          renderEvents();
-          setStatus("data/events.json abhi nahi hai—pehla event save karte hi ban jayega.");
-        } else {
-          setStatus(e.message, true);
-        }
-      }
-    }
-
-    async function uploadImageIfSelected() {
-      const input = document.getElementById("imageFile");
-      const file = input.files[0];
-      if (!file) return null;
-
-      const c = cfg();
-      const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-      const path = `assets/uploads/events/${safeName}`;
-      const base64 = await fileToBase64(file);
-
-      await ghRequest(path, "PUT", {
-        message: `Upload event image: ${safeName}`,
-        content: base64,
-        branch: c.branch
-      });
-      return `/${path}`;
-    }
-
-    async function saveEvent() {
-      const c = cfg();
-      if (!c.owner || !c.repo || !c.token) return setStatus("Pehle GitHub connect karo.", true);
-
-      const title = document.getElementById("title").value.trim();
-      const date = document.getElementById("date").value;
-      const category = document.getElementById("category").value;
-      const description = document.getElementById("description").value.trim();
-      const editIndex = Number(document.getElementById("editIndex").value);
-
-      if (!title) return setStatus("Event title zaroori hai.", true);
-
-      try {
-        setStatus("Saving image & event...");
-        const uploadedUrl = await uploadImageIfSelected();
-        const existingImage = editIndex >= 0 ? eventsData[editIndex]?.image : "";
-        const item = {
-          id: editIndex >= 0 ? eventsData[editIndex].id : `ev-${Date.now()}`,
-          title,
-          date,
-          category,
-          image: uploadedUrl || existingImage || "",
-          description
-        };
-
-        if (editIndex >= 0) eventsData[editIndex] = item;
-        else eventsData.unshift(item);
-
-        const payload = {
-          message: editIndex >= 0 ? `Update event: ${title}` : `Add event: ${title}`,
-          content: toBase64Unicode(JSON.stringify({ events: eventsData }, null, 2)),
-          branch: c.branch,
-          ...(eventsSha ? { sha: eventsSha } : {})
-        };
-
-        const res = await ghRequest("data/events.json", "PUT", payload);
-        eventsSha = res.content.sha;
-        resetForm();
-        renderEvents();
-        setStatus("Saved! Live site will update shortly.");
-      } catch (e) {
-        setStatus(e.message, true);
-      }
-    }
-
-    async function deleteEvent(idx) {
-      const c = cfg();
-      const removed = eventsData[idx];
-      eventsData.splice(idx, 1);
-      try {
-        setStatus("Deleting event...");
-        const res = await ghRequest("data/events.json", "PUT", {
-          message: `Delete event: ${removed?.title || idx}`,
-          content: toBase64Unicode(JSON.stringify({ events: eventsData }, null, 2)),
-          branch: c.branch,
-          ...(eventsSha ? { sha: eventsSha } : {})
+    // Tabs
+    document.querySelectorAll('.admin-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('panel-' + tab).classList.remove('hidden');
+        document.querySelectorAll('.admin-tab').forEach(b => {
+          const active = b.dataset.tab === tab;
+          b.className = active
+            ? 'admin-tab px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white'
+            : 'admin-tab px-4 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700';
         });
-        eventsSha = res.content.sha;
-        renderEvents();
-        setStatus("Event deleted from GitHub.");
-      } catch (e) {
-        setStatus(e.message, true);
-      }
+      });
+    });
+
+    async function ghGetFile(path) {
+      const { owner, repo, branch, token } = cfg();
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`, { headers });
+      if (res.status === 404) return { items: [], sha: null };
+      if (!res.ok) throw new Error(`GET ${path} failed (${res.status})`);
+      const json = await res.json();
+      const decoded = JSON.parse(atob(json.content.replace(/\n/g, '')));
+      const items = Array.isArray(decoded) ? decoded : (decoded.events || decoded.notes || decoded.facilities || []);
+      return { items, sha: json.sha };
     }
 
-    function editEvent(idx) {
-      const ev = eventsData[idx];
-      document.getElementById("editIndex").value = idx;
-      document.getElementById("title").value = ev.title || "";
-      document.getElementById("date").value = ev.date || "";
-      document.getElementById("category").value = ev.category || "Demo Class";
-      document.getElementById("description").value = ev.description || "";
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    async function ghPutFile(path, payload, sha, message) {
+      const { owner, repo, branch, token } = cfg();
+      if (!token) throw new Error('Token required to save.');
+      const content = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+      const body = { message, content, branch };
+      if (sha) body.sha = sha;
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(`PUT ${path} failed (${res.status})`);
+      const out = await res.json();
+      return out.content.sha;
     }
 
-    function resetForm() {
-      document.getElementById("editIndex").value = "-1";
-      document.getElementById("title").value = "";
-      document.getElementById("date").value = "";
-      document.getElementById("description").value = "";
-      document.getElementById("imageFile").value = "";
-    }
-
-    function renderEvents() {
-      const box = document.getElementById("eventsList");
-      if (!eventsData.length) return box.innerHTML = "<p>No events yet.</p>";
-      box.innerHTML = eventsData.map((ev, i) => `
-        <div class="event-item">
-          <div style="display:flex;gap:12px;align-items:center;">
-            ${ev.image ? `<img class="thumb" src="${ev.image}" alt="${ev.title}" />` : `<div class="thumb"></div>`}
-            <div>
-              <strong>${ev.title}</strong> <small>(${ev.category || "Event"})</small><br/>
-              <small>${ev.date || ""}</small>
-            </div>
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button class="secondary" onclick="editEvent(${i})">Edit</button>
-            <button class="danger" onclick="deleteEvent(${i})">Delete</button>
-          </div>
+    function renderAll() {
+      document.getElementById('eventsList').innerHTML = state.events.items.map((e, i) => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+          <div><strong>${e.title}</strong> — ${e.date} (${e.type || 'Event'})</div>
+          <button onclick="removeItem('events', ${i})" class="text-red-600 font-semibold">Remove</button>
         </div>
-      `).join("");
+      `).join('') || '<p class="text-xs text-slate-500">No events.</p>';
+
+      document.getElementById('notesList').innerHTML = state.notes.items.map((n, i) => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+          <div><strong>${n.title}</strong> — ${n.className} • ${n.subject}</div>
+          <button onclick="removeItem('notes', ${i})" class="text-red-600 font-semibold">Remove</button>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-500">No notes.</p>';
+
+      document.getElementById('facilitiesList').innerHTML = state.facilities.items.map((f, i) => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+          <div><strong>${f.facilityId}</strong> — <span class="text-slate-600 break-all">${f.photoUrl}</span></div>
+          <button onclick="removeItem('facilities', ${i})" class="text-red-600 font-semibold">Remove</button>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-500">No photos.</p>';
     }
 
-    const saved = sessionStorage.getItem("gh_cfg");
-    if (saved) {
-      const c = JSON.parse(saved);
-      document.getElementById("owner").value = c.owner || "kandhariprisha194-gif";
-      document.getElementById("repo").value = c.repo || "academy-site";
-      document.getElementById("branch").value = c.branch || "main";
-      document.getElementById("token").value = c.token || "";
-    }
+    window.removeItem = (key, idx) => {
+      state[key].items.splice(idx, 1);
+      renderAll();
+    };
+
+    document.getElementById('loadAllBtn').addEventListener('click', async () => {
+      try {
+        setStatus('Loading...');
+        state.events = await ghGetFile('data/events.json');
+        state.notes = await ghGetFile('data/notes.json');
+        state.facilities = await ghGetFile('data/facilities.json');
+        renderAll();
+        setStatus('Loaded all data.');
+      } catch (err) {
+        setStatus(err.message);
+      }
+    });
+
+    document.getElementById('eventForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.events.items.push({
+        title: document.getElementById('evTitle').value.trim(),
+        date: document.getElementById('evDate').value,
+        type: document.getElementById('evType').value.trim() || 'Event',
+        description: document.getElementById('evDesc').value.trim()
+      });
+      e.target.reset();
+      document.getElementById('evDesc').value = '';
+      renderAll();
+    });
+
+    document.getElementById('noteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.notes.items.push({
+        className: document.getElementById('ntClass').value.trim(),
+        subject: document.getElementById('ntSubject').value.trim(),
+        title: document.getElementById('ntTitle').value.trim(),
+        url: document.getElementById('ntUrl').value.trim()
+      });
+      e.target.reset();
+      renderAll();
+    });
+
+    document.getElementById('facilityForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.facilities.items.push({
+        facilityId: document.getElementById('facId').value,
+        photoUrl: document.getElementById('facPhoto').value.trim()
+      });
+      e.target.reset();
+      renderAll();
+    });
+
+    document.getElementById('saveEventsBtn').addEventListener('click', async () => {
+      try {
+        setStatus('Saving events...');
+        state.events.sha = await ghPutFile('data/events.json', { events: state.events.items }, state.events.sha, 'Update events.json from admin');
+        setStatus('Events saved!');
+      } catch (err) { setStatus(err.message); }
+    });
+
+    document.getElementById('saveNotesBtn').addEventListener('click', async () => {
+      try {
+        setStatus('Saving notes...');
+        state.notes.sha = await ghPutFile('data/notes.json', { notes: state.notes.items }, state.notes.sha, 'Update notes.json from admin');
+        setStatus('Notes saved!');
+      } catch (err) { setStatus(err.message); }
+    });
+
+    document.getElementById('saveFacilitiesBtn').addEventListener('click', async () => {
+      try {
+        setStatus('Saving facilities...');
+        state.facilities.sha = await ghPutFile('data/facilities.json', { facilities: state.facilities.items }, state.facilities.sha, 'Update facilities.json from admin');
+        setStatus('Facilities saved!');
+      } catch (err) { setStatus(err.message); }
+    });
   </script>
 </body>
 </html>
